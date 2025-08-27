@@ -9,25 +9,47 @@ use Illuminate\Support\Facades\DB;
 
 class BookingService
 {
-    public function createBooking(array $data): Booking
+    public function bookingUpdate(array $data): Booking
     {
         return DB::transaction(function () use ($data) {
-            $booking = $this->storeBooking($data);
-            $this->storeBookingSeats($booking->id, $data['seats']);
+            $booking = $this->existingBookinUpdate($data);
             $this->storePayment($booking->id, $data['payment']);
             return $booking;
         });
     }
 
-    protected function storeBooking(array $data): Booking
+    public function seatLock(array $data)
+    {
+        return DB::transaction(function () use ($data) {
+            $booking = $this->storeBooking($data);
+            $this->storeBookingSeats($booking->id, $data['seats']);
+            return $booking;
+        });
+
+    }
+
+    protected function storeBooking(array $data, $status='pending'): Booking
     {
         return Booking::create([
             'user_id'      => $data['user_id'],
             'schedule_id'  => $data['schedule_id'],
             'booking_date' => $data['booking_date'],
             'total_price'  => $data['total_price'],
-            'status'       => 'confirmed',
+            'boarding_station_id '  => 1,
+            'dropping_station_id '  => 7,
+            'locked_at'    => now()->subMinutes(4),
+            'status'       => $status,
         ]);
+    }
+
+    protected function existingBookinUpdate($data)
+    {
+
+        $booking = Booking::findOrFail($data['booking_id']);
+        $booking->update(['status' => 'confirmed']);
+        return $booking;
+
+
     }
 
     protected function storeBookingSeats(int $bookingId, array $seats): void

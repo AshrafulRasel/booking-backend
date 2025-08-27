@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 namespace App\Http\Requests;
 
@@ -8,20 +8,17 @@ class StoreBookingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; 
+        return true;
     }
 
     public function rules(): array
     {
         return [
+            'booking_id'    => 'required|numeric|min:0',
             'user_id'       => 'required|exists:users,id',
             'schedule_id'   => 'required|exists:schedules,id',
             'booking_date'  => 'required|date',
             'total_price'   => 'required|numeric|min:0',
-
-            'seats'   => 'required|array|min:1',
-            'seats.*' => 'required|exists:seats,id',
-
             'payment.amount'         => 'required|numeric|min:0',
             'payment.payment_method' => 'required|string',
             'payment.transaction_id' => 'required|string|unique:payments,transaction_id',

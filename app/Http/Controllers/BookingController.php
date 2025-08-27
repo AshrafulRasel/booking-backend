@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SeatLockRequest;
 use App\Http\Requests\StoreBookingRequest;
+use App\Jobs\SendBookingEmail;
 use App\Models\Booking;
 use App\Services\BookingService;
-use Illuminate\Http\Request;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Crypt;
+
 
 class BookingController extends Controller
 {
@@ -15,29 +19,16 @@ class BookingController extends Controller
     {
         $this->bookingService = $bookingService;
     }
+    
     /**
-     * Display a listing of the resource.
+     * update the booking after making the payment
      */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreBookingRequest $request)
+    public function paymentUpdate(StoreBookingRequest $request)
     {
         try {
-            $booking = $this->bookingService->createBooking($request->validated());
+            $booking = $this->bookingService->bookingUpdate($request->validated());
+            
+            SendBookingEmail::dispatch($booking);
 
             return response()->json([
                 'message'    => 'Booking created successfully.',
@@ -51,35 +42,47 @@ class BookingController extends Controller
         }
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Booking $booking)
-    {
-        //
+    public function lockSeats(SeatLockRequest $request) {
+
+        try {
+           $booking = $this->bookingService->seatLock($request->validated());
+            return response()->json([
+                'message'    => 'Seat has been locked for the booking.',
+                'booking_id' => urlencode(Crypt::encryptString($booking->id)),
+                'locked_at'  => Carbon::parse($booking->locked_at)->format('Y-m-d H:i:s'),
+
+            ], 201);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Seat Locking  failed.',
+                'error'   => $e->getMessage(),
+            ], 500);
+        }
+ 
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Booking $booking)
+    public function showBooking($id)
     {
-        //
+        try {
+            
+            $bookingId = Crypt::decryptString($id);
+            
+            $booking = Booking::with(
+                'bookingSeats:id,booking_id,seat_id', 
+                'schedule.bus:id,name,registration_no', 
+                'schedule.path:id,origin,destination',
+                'boardingStation:id,name',
+                'droppingStation:id,name'
+                )->findOrFail($bookingId);
+
+            return response()->json([
+                'booking' => $booking,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()], 400);
+        }
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Booking $booking)
-    {
-        //
-    }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Booking $booking)
-    {
-        //
-    }
+    
 }

@@ -29,4 +29,10 @@ class Schedule extends Model
     {
         return $this->hasMany(Booking::class);
     }
+
+    public function tripStops()
+    {
+        return $this->hasMany(TripStop::class);
+    }
+
 }

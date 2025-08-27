@@ -14,8 +14,24 @@ class Booking extends Model
         'schedule_id',
         'booking_date',
         'total_price',
+        'locked_at',
+        'boarding_station_id',
+        'dropping_station_id',
         'status',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function boardingStation() {
+        return $this->belongsTo(Station::class, 'boarding_station_id');
+    }
+
+    public function droppingStation() {
+        return $this->belongsTo(Station::class, 'dropping_station_id');
+    }
 
 
     public function seat()

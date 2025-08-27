@@ -2,6 +2,9 @@
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schedule;
+
 
 /*
 |--------------------------------------------------------------------------
@@ -17,3 +20,12 @@ use Illuminate\Support\Facades\Artisan;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Artisan::command('clear:bookings', function () {
+    DB::table('bookings')
+        ->where('status', 'pending')
+        ->where('locked_at', '<', now()->subMinutes(10))
+        ->delete();
+
+    $this->info('Expired pending bookings cleared!');
+})->describe('Clear expired pending bookings older than 4 minutes');

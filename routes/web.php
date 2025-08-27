@@ -3,6 +3,8 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PaymentController;
+use Illuminate\Support\Facades\Redis;
+
 
 
 /*
@@ -31,6 +33,5 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/pay', [PaymentController::class, 'pay']);
-
 
 require __DIR__.'/auth.php';

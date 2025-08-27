@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PostController;
@@ -24,9 +25,13 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 
 Route::get('/buses', [App\Http\Controllers\BusController::class, 'index']);
 Route::get('/schedules/{schedule}/seats', [ScheduleController::class, 'seats']);
-Route::post('/bookings', [BookingController::class, 'store']);
+Route::post('/payment-update', [BookingController::class, 'paymentUpdate'])->middleware('auth:sanctum');
+Route::post('/lock-seats', [BookingController::class, 'lockSeats'])->middleware('auth:sanctum');
+Route::get('/booking-details/{id}', [BookingController::class, 'showBooking']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
+Route::post('/create-payment-intent', [PaymentController::class, 'createPaymentIntent']);
+
 
 
 

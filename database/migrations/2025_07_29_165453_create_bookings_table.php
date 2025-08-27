@@ -17,6 +17,7 @@ return new class extends Migration
             $table->foreignId('schedule_id')->constrained()->onDelete('cascade');
             $table->dateTime('booking_date');
             $table->decimal('total_price', 10, 2);
+            $table->timestamp('locked_at');
             $table->enum('status', ['pending', 'confirmed', 'cancelled'])->default('pending');
             $table->timestamps();
         });

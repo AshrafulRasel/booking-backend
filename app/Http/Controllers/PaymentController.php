@@ -2,20 +2,35 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\PaymentService;
+use Illuminate\Http\Request;
+use Stripe\Stripe;
+use Stripe\PaymentIntent;
 
 class PaymentController extends Controller
 {
-    protected $paymentService;
-
-    public function __construct(PaymentService $paymentService)
+    public function createPaymentIntent(Request $request)
     {
-        $this->paymentService = $paymentService;
-    }
+        $request->validate([
+            'amount' => 'required|numeric|min:1',
+        ]);
 
-    public function pay()
-    {
-        $message = $this->paymentService->processPayment(500);
-        return response()->json(['message' => $message]);
+        Stripe::setApiKey(env('STRIPE_SECRET'));
+
+        try {
+            $paymentIntent = PaymentIntent::create([
+                'amount' => $request->amount, 
+                'currency' => 'bdt',          
+                'payment_method_types' => ['card'],
+            ]);
+
+            return response()->json([
+                'clientSecret' => $paymentIntent->client_secret,
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'error' => $e->getMessage(),
+            ], 500);
+        }
     }
 }
